@@ -4,6 +4,7 @@ declare global {
   namespace Express {
     interface User {
       sub: string
+      // tenantId is absent for platform admin tokens (isAdmin: true)
       tenantId: string
       role: string
       tier: string
@@ -17,6 +18,14 @@ declare global {
       }
       iat: number
       exp: number
+      // Platform admin token fields
+      isAdmin?: boolean
+      type?: 'platform' | 'tenant'
+      email?: string
+      name?: string
+      permissions?: string[]
+      iss?: string
+      aud?: string
       // Impersonation fields (platform portal only)
       impersonatedBy?: string
       impersonationSessionId?: string
@@ -28,6 +37,11 @@ declare global {
         id: string
         plan: string
         status: string
+      }
+      apiKeyAuth?: {
+        keyId: string
+        tenantId: string
+        scopes: string[]
       }
       requestId?: string
     }

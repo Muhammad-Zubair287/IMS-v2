@@ -82,3 +82,30 @@ IMS_V2_AI_Prompts_Native.md
 IMS_V2_Full_Spec.md
 backend/.cursorrules
 frontend/.cursorrules
+IMS_V2_WEB_DESIGN_DOCS.md
+
+# ─── Documentation and exported docs ─────────────────────────────────────────
+*.md
+*.pdf
+*.doc
+*.docx
+*.DOC
+*.DOCX
+*.extracted.txt
+*.from_docx.txt
+
+# ─── Tests and temporary implementation artifacts ────────────────────────────
+**/tests/
+**/test/
+**/test-results/
+**/__tests__/
+*.test.*
+*.spec.*
+*.tmp
+*.tmp.*
+.tmp*
+*_extracted.txt
+*extracted*.txt
+*.bak
+*.orig
+*.rej

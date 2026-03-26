@@ -1,0 +1,201 @@
+{
+  "info": {
+    "name": "IMS V2 Platform Admin API",
+    "description": "Postman collection for IMS V2 platform admin routes under /api/v2/platform",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5001/api/v2/platform" },
+    { "key": "platformToken", "value": "" },
+    { "key": "tenantId", "value": "TENANT_ID" },
+    { "key": "subscriptionId", "value": "SUBSCRIPTION_ID" },
+    { "key": "invoiceId", "value": "INVOICE_ID" },
+    { "key": "sessionId", "value": "SESSION_ID" },
+    { "key": "flagKey", "value": "reports_advanced" },
+    { "key": "announcementId", "value": "ANNOUNCEMENT_ID" },
+    { "key": "platformUserId", "value": "PLATFORM_USER_ID" },
+    { "key": "auditId", "value": "AUDIT_ID" },
+    { "key": "queueName", "value": "webhook" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"admin@imsv2.com\",\n  \"password\": \"Admin@1234!\"\n}" },
+            "url": "{{baseUrl}}/auth/login"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Login request succeeded', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "});",
+                  "",
+                  "var jsonData = pm.response.json();",
+                  "var token = jsonData && jsonData.data && jsonData.data.accessToken;",
+                  "",
+                  "pm.test('Response contains accessToken', function () {",
+                  "  pm.expect(token).to.be.a('string').and.not.empty;",
+                  "});",
+                  "",
+                  "if (token) {",
+                  "  pm.environment.set('platformToken', token);",
+                  "  console.log('platformToken saved to environment');",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{platformToken}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Get Dashboard",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }],
+            "url": "{{baseUrl}}/dashboard"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Tenants",
+      "item": [
+        { "name": "List Tenants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants" } },
+        { "name": "Create Tenant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Acme Inc\",\n  \"slug\": \"acme-inc\",\n  \"ownerEmail\": \"owner@acme.com\",\n  \"adminFirstName\": \"Jane\",\n  \"adminLastName\": \"Doe\",\n  \"tier\": \"starter\",\n  \"industry\": \"retail\",\n  \"trialDays\": 14\n}" }, "url": "{{baseUrl}}/tenants" } },
+        { "name": "Search Tenants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/search?q=acme&limit=20" } },
+        { "name": "At Risk Tenants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/at-risk?minRisk=60&limit=20" } },
+        { "name": "Export Tenants", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/export?format=json" } },
+        { "name": "Get Tenant", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}" } },
+        { "name": "Update Tenant", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Acme Updated\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}" } },
+        { "name": "Tenant Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/users?limit=50" } },
+        { "name": "Tenant Usage", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/usage" } },
+        { "name": "Tenant Health", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/health" } },
+        { "name": "Tenant Activity", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/activity?limit=20" } },
+        { "name": "Manage Tenant Status", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"suspended\",\n  \"reason\": \"Compliance issue\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/status" } },
+        { "name": "Suspend Tenant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Billing overdue\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/suspend" } },
+        { "name": "Unsuspend Tenant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Payment received\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/unsuspend" } },
+        { "name": "Reset Demo Tenant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Requested demo reset\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/reset-demo" } },
+        { "name": "Delete Tenant", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Requested termination\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}" } },
+        { "name": "Create Tenant Note", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"note\": \"Customer requested onboarding support\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/notes" } },
+        { "name": "List Tenant Notes", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/notes" } },
+        { "name": "Message Tenant", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"subject\": \"Action required\",\n  \"message\": \"Please verify warehouse settings\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/message" } },
+        { "name": "Extend Trial", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"days\": 7,\n  \"reason\": \"Support goodwill\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/extend-trial" } },
+        { "name": "Override Plan", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tier\": \"growth\",\n  \"reason\": \"Upgrade approved\"\n}" }, "url": "{{baseUrl}}/tenants/{{tenantId}}/plan" } },
+        { "name": "Legacy Impersonate", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/tenants/{{tenantId}}/impersonate" } }
+      ]
+    },
+    {
+      "name": "Billing",
+      "item": [
+        { "name": "Webhook", "request": { "method": "POST", "header": [{ "key": "Stripe-Signature", "value": "<signature>" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"id\": \"evt_test\",\n  \"type\": \"invoice.payment_succeeded\",\n  \"data\": { \"object\": {} }\n}" }, "url": "{{baseUrl}}/billing/webhook" } },
+        { "name": "List Subscriptions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/subscriptions" } },
+        { "name": "Get Subscription", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/subscriptions/{{subscriptionId}}" } },
+        { "name": "Change Subscription Plan", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tier\": \"enterprise\",\n  \"reason\": \"Customer upgrade\"\n}" }, "url": "{{baseUrl}}/billing/subscriptions/{{subscriptionId}}/plan" } },
+        { "name": "Cancel Subscription", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Customer request\"\n}" }, "url": "{{baseUrl}}/billing/subscriptions/{{subscriptionId}}/cancel" } },
+        { "name": "Pause Subscription", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Temporary hold\"\n}" }, "url": "{{baseUrl}}/billing/subscriptions/{{subscriptionId}}/pause" } },
+        { "name": "Resume Subscription", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"reason\": \"Customer resumed\"\n}" }, "url": "{{baseUrl}}/billing/subscriptions/{{subscriptionId}}/resume" } },
+        { "name": "MRR", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/mrr" } },
+        { "name": "ARR", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/arr" } },
+        { "name": "Churn", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/churn" } },
+        { "name": "List Invoices", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/invoices" } },
+        { "name": "Get Invoice", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/invoices/{{invoiceId}}" } },
+        { "name": "Void Invoice", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/invoices/{{invoiceId}}/void" } },
+        { "name": "Resend Invoice", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/invoices/{{invoiceId}}/resend" } },
+        { "name": "List Credits", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/credits" } },
+        { "name": "Create Credit", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"amount\": 5000,\n  \"currency\": \"USD\",\n  \"reason\": \"Service credit\"\n}" }, "url": "{{baseUrl}}/billing/credits" } },
+        { "name": "List Coupons", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/coupons" } },
+        { "name": "Create Coupon", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"code\": \"SPRING26\",\n  \"discountType\": \"percent\",\n  \"percentOff\": 20,\n  \"duration\": \"once\"\n}" }, "url": "{{baseUrl}}/billing/coupons" } },
+        { "name": "Delete Coupon", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/billing/coupons/SPRING26" } }
+      ]
+    },
+    {
+      "name": "Impersonation",
+      "item": [
+        { "name": "Start", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"role\": \"read_only\",\n  \"reason\": \"Investigating support case\"\n}" }, "url": "{{baseUrl}}/impersonation/start" } },
+        { "name": "End", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/impersonation/{{sessionId}}" } },
+        { "name": "Active Sessions", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/impersonation/sessions?limit=20" } },
+        { "name": "History", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/impersonation/history?limit=20" } }
+      ]
+    },
+    {
+      "name": "Flags",
+      "item": [
+        { "name": "List Flags", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags" } },
+        { "name": "Get Flag", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags/{{flagKey}}" } },
+        { "name": "Update Flag", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"defaultEnabled\": true,\n  \"percentageRollout\": 50\n}" }, "url": "{{baseUrl}}/flags/{{flagKey}}" } },
+        { "name": "List Overrides", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags/{{flagKey}}/overrides" } },
+        { "name": "Set Override", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"enabled\": true\n}" }, "url": "{{baseUrl}}/flags/{{flagKey}}/overrides" } },
+        { "name": "Delete Override", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags/{{flagKey}}/overrides/{{tenantId}}" } },
+        { "name": "Beta Programme", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags/beta/programme" } },
+        { "name": "Beta Enrol", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"tenantId\": \"{{tenantId}}\",\n  \"flagKey\": \"{{flagKey}}\"\n}" }, "url": "{{baseUrl}}/flags/beta/enrol" } },
+        { "name": "Beta Remove", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/flags/beta/{{tenantId}}/{{flagKey}}" } }
+      ]
+    },
+    {
+      "name": "System",
+      "item": [
+        { "name": "Health", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/health" } },
+        { "name": "Health By Service", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/health/api" } },
+        { "name": "Queues", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/queues" } },
+        { "name": "Queue Detail", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/queues/{{queueName}}?limit=20" } },
+        { "name": "Retry Failed Queue Jobs", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/queues/{{queueName}}/retry-failed" } },
+        { "name": "Clear Failed Queue Jobs", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/queues/{{queueName}}/failed" } },
+        { "name": "System Errors", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/errors?limit=20" } },
+        { "name": "Update System Error", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"acknowledged\"\n}" }, "url": "{{baseUrl}}/system/errors/{{auditId}}" } },
+        { "name": "System Logs", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/logs?limit=50" } },
+        { "name": "System Metrics", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/system/metrics" } }
+      ]
+    },
+    {
+      "name": "Announcements",
+      "item": [
+        { "name": "List", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/announcements" } },
+        { "name": "Create", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"title\": \"Planned Maintenance\",\n  \"body\": \"Maintenance tonight at 11 PM UTC\",\n  \"type\": \"banner\",\n  \"severity\": \"warning\",\n  \"target\": { \"type\": \"all\" },\n  \"status\": \"scheduled\"\n}" }, "url": "{{baseUrl}}/announcements" } },
+        { "name": "Update", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"status\": \"active\"\n}" }, "url": "{{baseUrl}}/announcements/{{announcementId}}" } },
+        { "name": "Delete", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/announcements/{{announcementId}}" } },
+        { "name": "Stats", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/announcements/{{announcementId}}/stats" } }
+      ]
+    },
+    {
+      "name": "Platform Users",
+      "item": [
+        { "name": "List Users", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/users" } },
+        { "name": "Invite User", "request": { "method": "POST", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"email\": \"ops.user@stockra.com\",\n  \"name\": \"Ops User\",\n  \"role\": \"support_agent\"\n}" }, "url": "{{baseUrl}}/users/invite" } },
+        { "name": "Update User", "request": { "method": "PATCH", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }, { "key": "Content-Type", "value": "application/json" }], "body": { "mode": "raw", "raw": "{\n  \"name\": \"Ops User Updated\",\n  \"role\": \"platform_admin\",\n  \"isActive\": true\n}" }, "url": "{{baseUrl}}/users/{{platformUserId}}" } },
+        { "name": "Delete User", "request": { "method": "DELETE", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/users/{{platformUserId}}" } },
+        { "name": "Me", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/users/me" } }
+      ]
+    },
+    {
+      "name": "Audit",
+      "item": [
+        { "name": "List Audit", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/audit?limit=50" } },
+        { "name": "Export Audit", "request": { "method": "GET", "header": [{ "key": "Authorization", "value": "Bearer {{platformToken}}" }], "url": "{{baseUrl}}/audit/export?limit=200" } }
+      ]
+    }
+  ]
+}

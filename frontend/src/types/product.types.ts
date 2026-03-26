@@ -9,61 +9,53 @@ export interface WarehouseStock {
 }
 
 export interface Product {
-  productId: string
+  id: string
   tenantId: string
   sku: string
   name: string
   description?: string
-  category: string
-  subcategory?: string
-  brand?: string
-  unit: string
-  purchasePrice: number
-  sellingPrice?: number
-  taxRate?: number
-  barcode?: string
-  barcodeType?: BarcodeType
-  weight?: number
-  dimensions?: { length: number; width: number; height: number }
-  images?: string[]
-  tags?: string[]
+  category?: string
+  tags: string[]
   status: ProductStatus
+  unitOfMeasure: string
+  weight?: number
+  costPrice: number        // integer cents
+  sellingPrice: number     // integer cents
+  reorderPoint: number
+  reorderQuantity: number
+  barcode?: string
+  supplierId?: string
+  images: string[]
   totalQuantity: number
-  minStockLevel: number
-  maxStockLevel?: number
-  reorderPoint?: number
-  reorderQuantity?: number
-  leadTimeDays?: number
-  safetyStockDays?: number
-  warehouseStock: WarehouseStock[]
-  primarySupplierId?: string
-  alternateSupplierIds?: string[]
+  warehouseStock: Array<{
+    warehouseId: string
+    quantity: number
+    reservedQuantity: number
+    location?: string
+  }>
   amazonAsin?: string
   shopifyProductId?: string
-  erpProductCode?: string
-  isPerishable?: boolean
-  shelfLifeDays?: number
-  storageRequirements?: string
-  customFields?: Record<string, unknown>
-  lastTransactionAt?: string
+  customFields?: Record<string, string | number | boolean>
   createdBy: string
+  updatedBy?: string
   createdAt: string
   updatedAt: string
 }
 
 export interface CreateProductRequest {
-  sku?: string
   name: string
-  category: string
-  unit: string
-  purchasePrice: number
-  minStockLevel: number
-  quantity?: number
+  sku?: string
+  category?: string
+  unitOfMeasure?: string
+  costPrice: number
+  sellingPrice?: number
+  reorderPoint?: number
+  reorderQuantity?: number
+  initialQuantity?: number
   warehouseId?: string
   description?: string
-  subcategory?: string
-  brand?: string
-  sellingPrice?: number
   barcode?: string
   tags?: string[]
+  supplierId?: string
+  customFields?: Record<string, unknown>
 }

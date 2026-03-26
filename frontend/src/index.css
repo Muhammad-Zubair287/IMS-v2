@@ -1,20 +1,66 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400&display=swap');
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    font-family: 'Inter', system-ui, sans-serif;
-  }
-
-  /* Enable tabular numbers on all numeric text per IMS V2 design system */
-  .tabular-nums,
-  [data-numeric='true'] {
-    font-feature-settings: 'tnum';
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: 'cv11', 'cv01';
   }
 
   body {
-    background-color: #f9fafb;
+    background-color: #F9FAFB;
     color: #111827;
+  }
+
+  /* Tabular numbers for all numeric/financial text */
+  .tabular-nums,
+  [data-numeric='true'] {
+    font-feature-settings: 'tnum', 'cv11', 'cv01';
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Monospace for SKUs, IDs, codes */
+  .font-mono {
+    font-family: 'JetBrains Mono', 'Roboto Mono', 'SF Mono', monospace;
+  }
+
+  /* Respect reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+@layer components {
+  /* Skeleton shimmer loader */
+  .skeleton {
+    background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s linear infinite;
+  }
+
+  /* Focus ring — blue on light bg, white on dark bg */
+  .focus-ring {
+    @apply outline-none focus-visible:outline-2 focus-visible:outline-[#93C5FD] focus-visible:outline-offset-2;
+  }
+
+  .focus-ring-dark {
+    @apply outline-none focus-visible:outline-2 focus-visible:outline-white focus-visible:outline-offset-2;
+  }
+
+  /* Standard form input */
+  .input-field {
+    @apply w-full h-9 px-3 rounded-btn border border-gray-200 text-body-md text-gray-900 bg-white
+           placeholder:text-gray-400 outline-none
+           focus:border-accent focus:ring-1 focus:ring-accent
+           disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed
+           transition-colors;
   }
 }

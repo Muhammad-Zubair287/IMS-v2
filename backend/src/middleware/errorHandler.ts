@@ -12,7 +12,10 @@ export const errorHandler = (
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   _next: NextFunction,
 ): void => {
-  console.error('[ErrorHandler]', err)
+  console.error('[ErrorHandler]', err.name, err.message)
+  if (process.env.NODE_ENV === 'development') {
+    console.error(err.stack)
+  }
 
   if (err instanceof AppError) {
     sendError(res, err.statusCode, err.code, err.message, err.extra)
